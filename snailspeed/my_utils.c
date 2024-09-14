@@ -75,3 +75,8 @@ void rotate_row(uint8_t *A, const bits_t N, const uint32_t shift_amt) {
 
   A[num_bytes-1] |= top_bits;
 }
+
+// Rotates the column of img at index col_index downwards by shift_amt bits
+void rotate_col(uint8_t *img, const uint32_t col_index, const bits_t N, const uint32_t shift_amt) {
+    
+}

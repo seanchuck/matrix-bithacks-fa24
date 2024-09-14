@@ -38,5 +38,6 @@ typedef size_t bytes_t;
 
 void reverse(uint8_t *A, const bytes_t num_bytes);
 void rotate_row(uint8_t *A, const bits_t N, const uint32_t shift_amt);
+void rotate_col(uint8_t *img, const uint32_t col_index, const bits_t N, const uint32_t shift_amt);
 
 #endif  // MY_UTILS_H

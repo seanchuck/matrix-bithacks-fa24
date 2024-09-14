@@ -30,6 +30,23 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   // Get the number of bytes per row in `img`
   const uint32_t row_size = bits_to_bytes(N);
 
+  // // row-column-row algorithm
+
+  // // rotate row r left by r+1
+  // for (r=0; r<N; r++) {
+  //   rotate_row(img + row_size * r, N, r+1);
+  // }
+
+  // // rotate col c down by c+1
+  // for (c=0; c<N; c++) {
+  //   rotate_col(img, c, N, c+1);
+  // }
+
+  // // rotate row r left by r
+  // for (r=0; r<N; r++) {
+  //   rotate_row(img + row_size * r, N, r);
+  // }
+
   uint32_t w, h, quadrant;
   for (h = 0; h < N / 2; h++) {
     for (w = 0; w < N / 2; w++) {
