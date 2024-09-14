@@ -23,6 +23,20 @@
 #ifndef MY_UTILS_H
 #define MY_UTILS_H
 
+#include <assert.h>
+#include <malloc.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+typedef size_t bits_t;
+typedef size_t bytes_t;
+
 // Your utility functions go here
+
+void reverse(uint8_t *A, const bytes_t num_bytes);
+void rotate_row(uint8_t *A, const bits_t N, const uint32_t shift_amt);
 
 #endif  // MY_UTILS_H
