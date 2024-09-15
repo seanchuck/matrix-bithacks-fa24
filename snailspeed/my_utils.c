@@ -78,5 +78,19 @@ void rotate_row(uint8_t *A, const bits_t N, const uint32_t shift_amt) {
 
 // Rotates the column of img at index col_index downwards by shift_amt bits
 void rotate_col(uint8_t *img, const uint32_t col_index, const bits_t N, const uint32_t shift_amt) {
-    
+    const uint32_t mask = 1 << (N - 1);  // mask for extracting bits
+    uint32_t col = 0;
+
+    // Gather bits
+    for (int j = 0; j < N; j++) {
+        col = col | (((img[j] << col_index) & mask) >> j);
+    }
+
+    // Rotate bits in col col_index down by shift_amt
+    col = (col >> shift_amt) | (col << (N - shift_amt));
+
+    // Put the rotated column bits
+    for (int j = 0; j < N; j++) {
+        img[j] = (img[j] & ~(mask >> col_index)) | (((col << j) >> col_index) & (mask >> col_index));
+    }
 }

@@ -24,7 +24,6 @@
 #define MY_UTILS_H
 
 #include <assert.h>
-#include <malloc.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
