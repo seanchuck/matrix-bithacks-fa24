@@ -40,57 +40,72 @@ void reverse(uint8_t *A, const bytes_t num_bytes) {
     }
 }
 
-// Rotates an N-bit array A to the left by shift_amt bits
-void rotate_row(uint8_t *A, const bits_t N, const uint32_t shift_amt) {
-  assert(shift_amt <= N);
+// Rotates a 64-bit integer to the left by shift_amt bits
+void rotate_row(uint64_t *A, const uint32_t shift_amt) {
+  assert(shift_amt < 64);
 
-  const bytes_t num_bytes = N/8;
-
-  // rotate each byte to the left by shift_amt/8
-
-  const uint32_t byte_rotation = shift_amt/8;
-
-  // reverse the first byte_rotation bytes
-  reverse(A, byte_rotation);
-  
-  // reverse the remaining N/8 - byte_rotation bytes
-  reverse(A + byte_rotation, num_bytes - byte_rotation);
-
-  // reverse all bytes
-  reverse(A, num_bytes);
-
-  // rotate the remaining shift_amt%8 bits
-
-  const uint8_t bit_rotation = shift_amt%8;
-  const uint8_t offset = 8 - bit_rotation;
-  uint8_t top_bits = 0;
-  uint8_t new_top_bits = 0;
-
-  for (int i = num_bytes-1; i >= 0; i--) {
-    new_top_bits = A[i] >> offset;
-    A[i] <<= bit_rotation;
-    A[i] |= top_bits;
-    top_bits = new_top_bits;
-  }
-
-  A[num_bytes-1] |= top_bits;
+  *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
-// Rotates the column of img at index col_index downwards by shift_amt bits
-void rotate_col(uint8_t *img, const uint32_t col_index, const bits_t N, const uint32_t shift_amt) {
-    const uint32_t mask = 1 << (N - 1);  // mask for extracting bits
-    uint32_t col = 0;
+// Rotates a column downwards of a 64x64 bit submatrix of a matrix with num_blocks 64-bit blocks per row
+// col_index is indexed from the right
+void rotate_col(uint64_t *submatrix, const uint32_t col_index, const uint32_t num_blocks, const uint32_t shift_amt) {
+  uint64_t mask = 1ULL << col_index;
+  uint64_t col = 0;
 
-    // Gather bits
-    for (int j = 0; j < N; j++) {
-        col = col | (((img[j] << col_index) & mask) >> j);
-    }
+  // gather bits in column col_index
+  uint64_t* row = submatrix;
+  for (int i = 0; i < 64; i++) {
+    col |= ((*row & mask) >> col_index) << i;
+    row += num_blocks;
+  }
 
-    // Rotate bits in col col_index down by shift_amt
-    col = (col >> shift_amt) | (col << (N - shift_amt));
+  // rotate col left by shift_amt
+  col = (col << shift_amt) | (col >> (64-shift_amt));
 
-    // Put the rotated column bits
-    for (int j = 0; j < N; j++) {
-        img[j] = (img[j] & ~(mask >> col_index)) | (((col << j) >> col_index) & (mask >> col_index));
-    }
+  // put column back
+  row = submatrix;
+  for (int i = 0; i < 64; i++) {
+    *row &= ~mask; // clear ith bit
+    *row |= (1ULL & (col >> i)) << col_index;
+    row += num_blocks;
+  }
+}
+
+// Rotates a 64x64 bit submatrix of a matrix with num_blocks 64-bit blocks per row
+void rotate_submatrix(uint64_t *submatrix, uint32_t num_blocks) {
+  // reverse bytes in each row
+  uint64_t* row = submatrix;
+  for (int i = 0; i < 64; i++) { 
+    reverse((uint8_t*) row, 8);
+    row += num_blocks;
+  }
+
+  // row-column-row algorithm
+
+  // rotate row r left by r+1
+  row = submatrix;
+  for (int i = 0; i < 63; i++) { // skip last row
+    rotate_row(row, i+1);
+    row += num_blocks;
+  }
+
+  // rotate col c down by c+1
+  for (int i = 1; i < 64; i++) { // skip last col
+    rotate_col(submatrix, i, num_blocks, 64-i);
+  }
+
+  // rotate row r left by r
+  row = submatrix;
+  for (int i = 0; i < 64; i++) {
+    rotate_row(row, i);
+    row += num_blocks;
+  }
+
+  // reverse bytes in each row
+  row = submatrix;
+  for (int i = 0; i < 64; i++) {
+    reverse((uint8_t*) row, 8);
+    row += num_blocks;
+  }
 }

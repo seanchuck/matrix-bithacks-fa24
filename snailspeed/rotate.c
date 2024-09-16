@@ -27,48 +27,18 @@
 //
 // The bit array is of `N` by `N` bits where N is a multiple of 64
 void rotate_bit_matrix(uint8_t *img, const bits_t N) {
-  // Get the number of bytes per row in `img`
-  const uint32_t row_size = bits_to_bytes(N);
+  // represent img in 64-bit blocks
+  uint64_t* img_64 = (uint64_t*) img;
 
-  // // row-column-row algorithm
+  // get the number of 64-bit blocks per row
+  const uint32_t num_blocks = N / 64;
 
-  // // rotate row r left by r+1
-  // for (int r = 0; r <N; r++) {
-  //   rotate_row(img + row_size * r, N, r+1);
-  // }
-
-  // // rotate col c down by c+1
-  // for (int c = 0; c <N; c++) {
-  //   rotate_col(img, c, N, c+1);
-  // }
-
-  // // rotate row r left by r
-  // for (int r =0; r <N; r++) {
-  //   rotate_row(img + row_size * r, N, r);
-  // }
-
-  uint32_t w, h, quadrant;
-  for (h = 0; h < N / 2; h++) {
-    for (w = 0; w < N / 2; w++) {
-      uint32_t i = w, j = h;
-      uint8_t tmp_bit = get_bit(img, row_size, i, j);
-
-      // Move a bit from one quadrant to the next and do this
-      // for all 4 quadrants of the `img`
-      for (quadrant = 0; quadrant < 4; quadrant++) {
-        uint32_t next_i = N - j - 1, next_j = i;
-        uint8_t save_bit = tmp_bit;
-
-        tmp_bit = get_bit(img, row_size, next_i, next_j);
-        set_bit(img, row_size, next_i, next_j, save_bit);
-
-        // Update the `i` and `j` with the next quadrant's values and
-        // the `next_i` and `next_j` will get the new destination values
-        i = next_i;
-        j = next_j;
-      }
-    }
+  // rotate each 64 x 64 bit submatrix
+  for (int i = 0; i < num_blocks * num_blocks; i++) {
+    rotate_submatrix(img_64 + i, num_blocks);
   }
+
+  // TODO: move each submatrix to the next quadrant
 
   return;
 }
