@@ -1,6 +1,8 @@
 {
     "files.associations": {
         "my_utils.h": "c",
-        "utils.h": "c"
+        "utils.h": "c",
+        "__bit_reference": "c",
+        "ios": "c"
     }
 }
