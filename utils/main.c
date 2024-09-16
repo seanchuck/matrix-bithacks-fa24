@@ -25,6 +25,7 @@
 
 #include "./tester.h"
 #include "./utils.h"
+#include "../snailspeed/my_utils.h"
 
 extern void rotate_bit_matrix(uint8_t *img, const bits_t N);
 

@@ -1,0 +1,3 @@
+Algorithm:
+- "Coarsen" the original algorithm by performing the row-col-row algorithm on 64 bit sections of it
+- need to reverse, then run algoriht, them reverse again (since little endian)

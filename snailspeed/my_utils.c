@@ -50,7 +50,7 @@ void rotate_row(uint64_t *A, const uint32_t shift_amt) {
 // Rotates a column downwards of a 64x64 bit submatrix of a matrix with num_blocks 64-bit blocks per row
 // col_index is indexed from the right
 void rotate_col(uint64_t *submatrix, const uint32_t col_index, const uint32_t num_blocks, const uint32_t shift_amt) {
-  uint64_t mask = 1ULL << col_index;
+  uint64_t mask = 1ULL << col_index;  
   uint64_t col = 0;
 
   // gather bits in column col_index

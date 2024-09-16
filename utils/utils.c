@@ -39,6 +39,7 @@ uint8_t get_bit(uint8_t *img, const bytes_t row_size, uint32_t i, uint32_t j) {
   return (*img_byte & byte_mask) != 0;
 }
 
+
 // Sets the bit at position (`i`, `j`) to `value`. The origin is the top left
 //
 // The `row_size` are the number of bytes per row in `img`

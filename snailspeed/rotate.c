@@ -23,22 +23,25 @@
 #include "../utils/utils.h"
 #include "my_utils.h"
 
-// Rotates a bit array clockwise 90 degrees.
+// Rotates a bit array clockwise 90 degrees
 //
 // The bit array is of `N` by `N` bits where N is a multiple of 64
 void rotate_bit_matrix(uint8_t *img, const bits_t N) {
-  // represent img in 64-bit blocks
+  // represent img in 64-bit blocks; before it was described as an array of 8-bit blocks
   uint64_t* img_64 = (uint64_t*) img;
 
   // get the number of 64-bit blocks per row
   const uint32_t num_blocks = N / 64;
 
   // rotate each 64 x 64 bit submatrix
-  for (int i = 0; i < num_blocks * num_blocks; i++) {
-    rotate_submatrix(img_64 + i, num_blocks);
+  for (int i = 0; i < num_blocks; i++) {  // row: incrementing i brings to next section horizotally
+    for (int j = 0; j < num_blocks; j++) { // col: incrementing by N*j brings next section vertically
+      rotate_submatrix(img_64 + i + (N * j), num_blocks);
+    }
   }
 
   // TODO: move each submatrix to the next quadrant
+  // follow_the_cycles_64(img, N);
 
   return;
 }
