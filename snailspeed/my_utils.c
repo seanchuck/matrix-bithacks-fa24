@@ -23,23 +23,18 @@
 #include "my_utils.h"
 #include "../utils/utils.h"
 
-// Reverses the bytes in a 64-bit integer; A is a pointer to that integer
-void reverse(uint64_t *A) {
-  uint8_t* pointer1 = (uint8_t*) A;
-  uint8_t* pointer2 = (uint8_t*) A + 7;
 
-  while (pointer1 < pointer2) {
-    // swap elements
-    uint8_t byte1 = *pointer1;
-    uint8_t byte2 = *pointer2;
-    *pointer1 = byte2;
-    *pointer2 = byte1;
+void reverse_endian(uint64_t *A) {
+    // 32-bit swap
+    *A = ((*A & 0x00000000FFFFFFFF) << 32) | ((*A & 0xFFFFFFFF00000000) >> 32);
 
-    // update pointers
-    pointer1++;
-    pointer2--;
-  }
+    // 16-bit swap
+    *A = ((*A & 0x0000FFFF0000FFFF) << 16) | ((*A & 0xFFFF0000FFFF0000) >> 16);
+
+    // 8-bit swap
+    *A = ((*A & 0x00FF00FF00FF00FF) << 8) | ((*A & 0xFF00FF00FF00FF00) >> 8);
 }
+
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
 void rotate_row(uint64_t *A, const uint32_t shift_amt) {
@@ -100,7 +95,7 @@ void rotate_cols(uint64_t A[64]) {
 void rotate_submatrix(uint64_t matrix[64]) {
   // reverse bytes in each row
   for (int i = 0; i < 64; i++) { 
-    reverse(&matrix[i]);
+    reverse_endian(&matrix[i]);
   }
 
   // row-column-row algorithm
@@ -120,6 +115,6 @@ void rotate_submatrix(uint64_t matrix[64]) {
 
   // reverse bytes in each row
   for (int i = 0; i < 64; i++) { 
-    reverse(&matrix[i]);
+    reverse_endian(&matrix[i]);
   }
 }
