@@ -35,9 +35,12 @@ typedef size_t bytes_t;
 
 // Your utility functions go here
 
-void reverse(uint8_t *A, const bytes_t num_bytes);
+void reverse(uint64_t *A);
 void rotate_row(uint64_t *A, const uint32_t shift_amt);
-void rotate_col(uint64_t *submatrix, const uint32_t col_index, const uint32_t num_blocks, const uint32_t shift_amt);
-void rotate_submatrix(uint64_t *submatrix, uint32_t num_blocks);
+void rotate_col(uint64_t matrix[64], const uint32_t col_index, const uint32_t shift_amt);
+void rotate_submatrix(uint64_t matrix[64]);
+void rotate_cols(uint64_t * submatrix, const uint32_t num_blocks);
+uint64_t get_row(uint64_t * submatrix, const uint32_t num_blocks, const uint32_t row_index);
+void set_row(uint64_t * submatrix, const uint32_t num_blocks, const uint32_t row_index, const uint64_t new_row);
 
 #endif  // MY_UTILS_H
