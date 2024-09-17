@@ -39,8 +39,10 @@ void reverse_endian(uint64_t *A) {
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
 void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   assert(shift_amt < 64);
+  if (shift_amt > 0) {
+      *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
+  }
 
-  *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
 // Rotates each column c of A downwards by c+1
@@ -49,38 +51,38 @@ void rotate_cols(uint64_t A[64]) {
 
   // rotate the last half of the columns up 32 positions
   uint64_t stay_mask = 0xFFFFFFFF00000000;
-  for (int j = 0; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[(j+32)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    B[j] = (A[j] & stay_mask) | (A[(j+32)&63] & ~stay_mask);
   }
 
   // rotate 16 positions
   stay_mask = 0xFFFF0000FFFF0000;
-  for (int j = 0; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[(j+48)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    A[j] = (B[j] & stay_mask) | (B[(j+48)&63] & ~stay_mask);
   }
 
   // rotate 8 positions
   stay_mask = 0xFF00FF00FF00FF00;
-  for (int j = 0; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[(64+j-8)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    B[j] = (A[j] & stay_mask) | (A[(64+j-8)&63] & ~stay_mask);
   }
 
   // rotate 4 positions
   stay_mask = 0xF0F0F0F0F0F0F0F0;
-  for (int j = 0; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[(64+j-4)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    A[j] = (B[j] & stay_mask) | (B[(64+j-4)&63] & ~stay_mask);
   }
 
   // rotate 2 positions
   stay_mask = 0b1100110011001100110011001100110011001100110011001100110011001100;
-  for (int j = 0; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[(64+j-2)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    B[j] = (A[j] & stay_mask) | (A[(64+j-2)&63] & ~stay_mask);
   }
 
   // rotate 1 position
   stay_mask = 0b1010101010101010101010101010101010101010101010101010101010101010;
-  for (int j = 0; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[(64+j-1)%64] & ~stay_mask);
+  for (int j = 0; j < 64; ++j) {
+    A[j] = (B[j] & stay_mask) | (B[(64+j-1)&63] & ~stay_mask);
   }
 
   // rotate everything 1 more position
@@ -94,14 +96,14 @@ void rotate_cols(uint64_t A[64]) {
 // Rotates a 64x64 bit matrix
 void rotate_submatrix(uint64_t matrix[64]) {
   // reverse bytes in each row
-  for (int i = 0; i < 64; i++) { 
+  for (int i = 0; i < 64; ++i) { 
     reverse_endian(&matrix[i]);
   }
 
   // row-column-row algorithm
 
   // rotate row r left by r+1
-  for (int i = 0; i < 63; i++) { // skip last row
+  for (int i = 0; i < 63; ++i) { // skip last row
     rotate_row(&matrix[i], i+1);
   }
 
@@ -109,12 +111,12 @@ void rotate_submatrix(uint64_t matrix[64]) {
   rotate_cols(matrix);
 
   // rotate row r left by r
-  for (int i = 0; i < 64; i++) {
+  for (int i = 0; i < 64; ++i) {
     rotate_row(&matrix[i], i);
   }
 
   // reverse bytes in each row
-  for (int i = 0; i < 64; i++) { 
+  for (int i = 0; i < 64; ++i) { 
     reverse_endian(&matrix[i]);
   }
 }

@@ -35,9 +35,9 @@ typedef size_t bytes_t;
 
 // Your utility functions go here
 
-void reverse(uint64_t *A);
+void reverse_endian(uint64_t *A);
 void rotate_row(uint64_t *A, const uint32_t shift_amt);
-void rotate_col(uint64_t matrix[64], const uint32_t col_index, const uint32_t shift_amt);
+void rotate_cols(uint64_t A[64]);
 void rotate_submatrix(uint64_t matrix[64]);
 
 #endif  // MY_UTILS_H

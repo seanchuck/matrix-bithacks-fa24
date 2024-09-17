@@ -23,17 +23,18 @@
 #include "../utils/utils.h"
 #include "my_utils.h"
 
-// TODO: Write get_chunk and set_chunk helpers?
 
+// Rotates a bit array clockwise 90 degrees
 // Runs follow_the_cycles translation algorithm on chunks of 64 bits.
-//
-void follow_the_cycles_64(uint8_t *img, const bits_t N) {
+// The bit array is of `N` by `N` bits where N is a multiple of 64
+void rotate_bit_matrix(uint8_t *img, const bits_t N) {
+  // get the number of 64-bit blocks per row
   const uint32_t num_blocks = N / 64;
+  // represent img in 64-bit blocks; before it was described as an array of 8-bit blocks
   uint64_t *img_64 = (uint64_t *)img;
 
-  // TODO: extract the blocks, rotate the blocks, put the blocks back
-  for (uint32_t i = 0; i < (num_blocks + 1) / 2; i++) { // + 1 for odd-size matrices
-      for (uint32_t j = 0; j < (num_blocks / 2); j++) {
+  for (uint32_t i = 0; i < (num_blocks + 1) / 2; ++i) { // + 1 for odd-size matrices
+      for (uint32_t j = 0; j < (num_blocks / 2); ++j) {
           uint32_t x = i, y = j;
           
           // 1. EXTRACT THE BLOCKS
@@ -50,7 +51,7 @@ void follow_the_cycles_64(uint8_t *img, const bits_t N) {
               block = img_64 + x + (N * y);
 
               // first iteration: populate save_block
-              for (int i = 0; i < 64; i++) {
+              for (int i = 0; i < 64; ++i) {
                 save_block[i] = *block; // store contents of next block into save block
                 block += num_blocks;
               }
@@ -64,6 +65,7 @@ void follow_the_cycles_64(uint8_t *img, const bits_t N) {
 
           }
 
+        // TODO: reinsert in rows; 
         // 3. reinsert the blocks
         for (int quadrant = 0; quadrant < 4; quadrant++) {
             save_block = save_blocks[quadrant];
@@ -71,7 +73,7 @@ void follow_the_cycles_64(uint8_t *img, const bits_t N) {
             next_x = num_blocks - y - 1, next_y = x;
             uint64_t *insert_block = img_64 + next_x + (N * next_y);
 
-            for (int i = 0; i < 64; i++) {
+            for (int i = 0; i < 64; ++i) {
               uint64_t saved_value = save_block[i];
               save_block[i] = *insert_block; // store contents of next block into save block
 
@@ -91,7 +93,7 @@ void follow_the_cycles_64(uint8_t *img, const bits_t N) {
       uint64_t save_block[64];
       uint64_t *block = img_64 + (num_blocks / 2) + (N * (num_blocks / 2)); //  center block
       
-      for (int i = 0; i < 64; i++) {
+      for (int i = 0; i < 64; ++i) {
         save_block[i] = *block;
         block += num_blocks;
       }
@@ -99,28 +101,11 @@ void follow_the_cycles_64(uint8_t *img, const bits_t N) {
 
       rotate_submatrix(save_block);
 
-      for (int i = 0; i < 64; i++) {
+      for (int i = 0; i < 64; ++i) {
         *block = save_block[i];
         block += num_blocks;
       }
 
   }
 
-}
-
-// Rotates a bit array clockwise 90 degrees
-//
-// The bit array is of `N` by `N` bits where N is a multiple of 64
-void rotate_bit_matrix(uint8_t *img, const bits_t N)
-{
-  // represent img in 64-bit blocks; before it was described as an array of 8-bit blocks
-  uint64_t *img_64 = (uint64_t *)img;
-
-  // get the number of 64-bit blocks per row
-  const uint32_t num_blocks = N / 64;
-
-  // Translate each submatrix to the next quadrant
-  follow_the_cycles_64(img, N);
-
-  return;
 }
