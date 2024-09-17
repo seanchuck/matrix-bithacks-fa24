@@ -42,7 +42,6 @@ void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   if (shift_amt > 0) {
       *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
   }
-
 }
 
 // Rotates each column c of A downwards by c+1
