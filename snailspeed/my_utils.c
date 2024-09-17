@@ -47,13 +47,15 @@ inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
 void rotate_cols(uint64_t A[64]) {
   uint64_t B[64]; // scratch space
 
-  // rotate the last half of the columns up 32 positions
+  // rotate the last half of the columns up 32 positions;
+  // also rotate every column one extra position
   uint64_t stay_mask = 0xFFFFFFFF00000000;
-  for (int j = 0; j < 32; j++) {
-    B[j] = (A[j] & stay_mask) | (A[j+32] & ~stay_mask);
+  B[0] = (A[63] & stay_mask) | (A[31] & ~stay_mask);
+  for (int j = 1; j < 33; j++) {
+    B[j] = (A[j-1] & stay_mask) | (A[j+31] & ~stay_mask);
   }
-  for (int j = 32; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[j-32] & ~stay_mask);
+  for (int j = 33; j < 64; j++) {
+    B[j] = (A[j-1] & stay_mask) | (A[j-33] & ~stay_mask);
   }
 
   // rotate 16 positions
@@ -67,9 +69,14 @@ void rotate_cols(uint64_t A[64]) {
 
   // rotate 8 positions
   stay_mask = 0xFF00FF00FF00FF00;
-  for (int j = 0; j < 8; j++) {
-    B[j] = (A[j] & stay_mask) | (A[j+56] & ~stay_mask);
-  }
+  B[0] = (A[0] & stay_mask) | (A[56] & ~stay_mask);
+  B[1] = (A[1] & stay_mask) | (A[57] & ~stay_mask);
+  B[2] = (A[2] & stay_mask) | (A[58] & ~stay_mask);
+  B[3] = (A[3] & stay_mask) | (A[59] & ~stay_mask);
+  B[4] = (A[4] & stay_mask) | (A[60] & ~stay_mask);
+  B[5] = (A[5] & stay_mask) | (A[61] & ~stay_mask);
+  B[6] = (A[6] & stay_mask) | (A[62] & ~stay_mask);
+  B[7] = (A[7] & stay_mask) | (A[63] & ~stay_mask);
   for (int j = 8; j < 64; j++) {
     B[j] = (A[j] & stay_mask) | (A[j-8] & ~stay_mask);
   }
@@ -98,13 +105,6 @@ void rotate_cols(uint64_t A[64]) {
   for (int j = 1; j < 64; j++) {
     A[j] = (B[j] & stay_mask) | (B[j-1] & ~stay_mask);
   }
-
-  // rotate everything 1 more position
-  uint64_t bottom_row = A[63];
-  for (int j = 63; j > 0; j--) {
-    A[j] = A[j-1];
-  }
-  A[0] = bottom_row;
 }
 
 // Rotates a 64x64 bit matrix
