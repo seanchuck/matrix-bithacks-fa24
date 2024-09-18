@@ -26,6 +26,7 @@
 
 // Rotates a bit array clockwise 90 degrees
 // Runs follow_the_cycles translation algorithm on chunks of 64 bits.
+//
 // The bit array is of `N` by `N` bits where N is a multiple of 64
 void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   // get the number of 64-bit blocks per row
@@ -65,7 +66,6 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
 
           }
 
-        // TODO: reinsert in rows; 
         // 3. reinsert the blocks
         for (int quadrant = 0; quadrant < 4; quadrant++) {
             save_block = save_blocks[quadrant];
