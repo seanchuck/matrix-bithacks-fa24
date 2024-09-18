@@ -32,7 +32,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   uint64_t *img_64 = (uint64_t *)img;
 
   // translate in chunks of 6x6 64x64 bit blocks
-  const uint32_t num_to_translate = 6;
+  const uint32_t num_to_translate = 8;
 
   uint32_t max_i = (num_blocks + 1) / 2;  // + 1 for odd-size matrices
   uint32_t max_j = num_blocks / 2;
