@@ -38,10 +38,8 @@ inline void reverse_endian(uint64_t *A) {
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
 inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
-  assert(shift_amt < 64);
-  if (shift_amt > 0) {
-      *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
-  }
+  assert(0 < shift_amt && shift_amt < 64);
+  *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
 // Rotates each column c of A downwards by c+1
@@ -136,29 +134,27 @@ void rotate_cols(uint64_t A[64]) {
 
 // Rotates a 64x64 bit matrix
 void rotate_submatrix(uint64_t matrix[64]) {
-  // reverse bytes in each row
-  for (uint32_t i = 0; i < 64; i++) { 
-    reverse_endian(&matrix[i]);
-  }
-
   // row-column-row algorithm
 
+  // reverse bytes in each row and
   // rotate row r left by r+1
   for (uint32_t i = 0; i < 63; i++) { // skip last row
-    rotate_row(&matrix[i], i+1);
+    uint64_t* row = &matrix[i];
+    reverse_endian(row);
+    rotate_row(row, i+1);
   }
+  reverse_endian(&matrix[63]);
 
   // rotate col c down by c+1
   rotate_cols(matrix);
 
-  // rotate row r left by r
-  for (uint32_t i = 0; i < 64; i++) {
-    rotate_row(&matrix[i], i);
-  }
-
+  // rotate row r left by r and
   // reverse bytes in each row
-  for (uint32_t i = 0; i < 64; i++) { 
-    reverse_endian(&matrix[i]);
+  reverse_endian(&matrix[0]);
+  for (uint32_t i = 1; i < 64; i++) { // skip first row
+    uint64_t* row = &matrix[i];
+    rotate_row(row, i);
+    reverse_endian(row);
   }
 }
 
