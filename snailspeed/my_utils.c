@@ -41,70 +41,81 @@ inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
-// Rotates each column c of A downwards by c+1
+// Rotates each column c of A downwards by c+1 using the row-column-row algorithm
 void rotate_cols(uint64_t A[64]) {
   uint64_t B[64]; // scratch space
 
   // rotate the last half of the columns up 32 positions;
   // also rotate every column one extra position
   uint64_t stay_mask = 0xFFFFFFFF00000000;
+  uint64_t not_stay_mask =  0x00000000FFFFFFFF;
 
   // emulate downward rotation by rotating up or down equivalent amount
-  B[0] = (A[63] & stay_mask) | (A[31] & ~stay_mask);
+  B[0] = (A[63] & stay_mask) | (A[31] & not_stay_mask);
   for (int j = 1; j < 33; j++) {
-    B[j] = (A[j-1] & stay_mask) | (A[j+31] & ~stay_mask);
+    B[j] = (A[j-1] & stay_mask) | (A[j+31] & not_stay_mask);
   }
 
   for (int j = 33; j < 64; j++) {
-    B[j] = (A[j-1] & stay_mask) | (A[j-33] & ~stay_mask);
+    B[j] = (A[j-1] & stay_mask) | (A[j-33] & not_stay_mask);
   }
 
   // rotate 16 positions
   stay_mask = 0xFFFF0000FFFF0000;
+  not_stay_mask = 0x0000FFFF0000FFFF;
+
   for (int j = 0; j < 16; j++) {
-    A[j] = (B[j] & stay_mask) | (B[j+48] & ~stay_mask);
+    A[j] = (B[j] & stay_mask) | (B[j+48] & not_stay_mask);
   }
   for (int j = 16; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[j-16] & ~stay_mask);
+    A[j] = (B[j] & stay_mask) | (B[j-16] & not_stay_mask);
   }
 
   // rotate 8 positions
   stay_mask = 0xFF00FF00FF00FF00;
-  B[0] = (A[0] & stay_mask) | (A[56] & ~stay_mask);
-  B[1] = (A[1] & stay_mask) | (A[57] & ~stay_mask);
-  B[2] = (A[2] & stay_mask) | (A[58] & ~stay_mask);
-  B[3] = (A[3] & stay_mask) | (A[59] & ~stay_mask);
-  B[4] = (A[4] & stay_mask) | (A[60] & ~stay_mask);
-  B[5] = (A[5] & stay_mask) | (A[61] & ~stay_mask);
-  B[6] = (A[6] & stay_mask) | (A[62] & ~stay_mask);
-  B[7] = (A[7] & stay_mask) | (A[63] & ~stay_mask);
+  not_stay_mask = 0x00FF00FF00FF00FF;
+  
+  B[0] = (A[0] & stay_mask) | (A[56] & not_stay_mask);
+  B[1] = (A[1] & stay_mask) | (A[57] & not_stay_mask);
+  B[2] = (A[2] & stay_mask) | (A[58] & not_stay_mask);
+  B[3] = (A[3] & stay_mask) | (A[59] & not_stay_mask);
+  B[4] = (A[4] & stay_mask) | (A[60] & not_stay_mask);
+  B[5] = (A[5] & stay_mask) | (A[61] & not_stay_mask);
+  B[6] = (A[6] & stay_mask) | (A[62] & not_stay_mask);
+  B[7] = (A[7] & stay_mask) | (A[63] & not_stay_mask);
   for (int j = 8; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[j-8] & ~stay_mask);
+    B[j] = (A[j] & stay_mask) | (A[j-8] & not_stay_mask);
   }
 
   // rotate 4 positions
   stay_mask = 0xF0F0F0F0F0F0F0F0;
-  A[0] = (B[0] & stay_mask) | (B[60] & ~stay_mask);
-  A[1] = (B[1] & stay_mask) | (B[61] & ~stay_mask);
-  A[2] = (B[2] & stay_mask) | (B[62] & ~stay_mask);
-  A[3] = (B[3] & stay_mask) | (B[63] & ~stay_mask);
+  not_stay_mask = 0x0F0F0F0F0F0F0F0F;
+  
+  A[0] = (B[0] & stay_mask) | (B[60] & not_stay_mask);
+  A[1] = (B[1] & stay_mask) | (B[61] & not_stay_mask);
+  A[2] = (B[2] & stay_mask) | (B[62] & not_stay_mask);
+  A[3] = (B[3] & stay_mask) | (B[63] & not_stay_mask);
   for (int j = 4; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[j-4] & ~stay_mask);
+    A[j] = (B[j] & stay_mask) | (B[j-4] & not_stay_mask);
   }
 
   // rotate 2 positions
-  stay_mask = 0b1100110011001100110011001100110011001100110011001100110011001100;
-  B[0] = (A[0] & stay_mask) | (A[62] & ~stay_mask);
-  B[1] = (A[1] & stay_mask) | (A[63] & ~stay_mask);
+  stay_mask = 0xCCCCCCCCCCCCCCCC;
+  not_stay_mask = 0x3333333333333333;
+  
+  B[0] = (A[0] & stay_mask) | (A[62] & not_stay_mask);
+  B[1] = (A[1] & stay_mask) | (A[63] & not_stay_mask);
   for (int j = 2; j < 64; j++) {
-    B[j] = (A[j] & stay_mask) | (A[j-2] & ~stay_mask);
+    B[j] = (A[j] & stay_mask) | (A[j-2] & not_stay_mask);
   }
 
   // rotate 1 position
-  stay_mask = 0b1010101010101010101010101010101010101010101010101010101010101010;
-  A[0] = (B[0] & stay_mask) | (B[63] & ~stay_mask);
+  stay_mask = 0xAAAAAAAAAAAAAAAA;
+  not_stay_mask = 0x5555555555555555;
+
+  A[0] = (B[0] & stay_mask) | (B[63] & not_stay_mask);
   for (int j = 1; j < 64; j++) {
-    A[j] = (B[j] & stay_mask) | (B[j-1] & ~stay_mask);
+    A[j] = (B[j] & stay_mask) | (B[j-1] & not_stay_mask);
   }
 }
 
