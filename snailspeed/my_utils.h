@@ -39,5 +39,7 @@ void reverse_endian(uint64_t *A);
 void rotate_row(uint64_t *A, const uint32_t shift_amt);
 void rotate_cols(uint64_t A[64]);
 void rotate_submatrix(uint64_t matrix[64]);
+void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks);
+
 
 #endif  // MY_UTILS_H

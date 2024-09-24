@@ -127,3 +127,73 @@ inline void rotate_submatrix(uint64_t matrix[64]) {
     reverse_endian(row);
   }
 }
+
+void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
+  // TODO: alter rotate_submatrix to rotate blocks in place
+
+  // rotate_submatrix(img_64);
+  for (int i = 0; i < num_blocks; i++) {  // row: incrementing i brings to next section horizotally
+    for (int j = 0; j < num_blocks; j++) { // col: incrementing by N*j brings next section vertically
+      uint64_t block_to_rotate[64];
+      uint64_t *matrix_block = img_64 + i + (N * j);
+
+      for (int k = 0; k < 64; k++) {
+        block_to_rotate[k] = *matrix_block;  // store contents of next block into save block
+        matrix_block += num_blocks;
+      }
+
+      rotate_submatrix(block_to_rotate);
+      matrix_block = img_64 + i + (N * j);
+
+      for (int k = 0; k < 64; k++) {
+        *matrix_block = block_to_rotate[k];
+        matrix_block += num_blocks;
+
+      }
+  }
+  }
+}
+
+
+          // uint32_t next_x = x, next_y = y, temp;
+          // uint64_t *block;  // starting block
+
+          // uint64_t save_block_0[64], save_block_1[64], save_block_2[64], save_block_3[64];
+          // uint64_t *save_blocks[4] = {save_block_0, save_block_1, save_block_2, save_block_3};
+          // uint64_t *save_block;
+          
+          // // extract the blocks
+          // for (int quadrant = 0; quadrant < 4; quadrant++) {
+          //   save_block = save_blocks[quadrant];
+          //   block = img_64 + x + (N * y);
+
+          //   // first iteration: populate save_block
+          //   for (int i = 0; i < 64; i++) {
+          //     save_block[i] = *block;  // store contents of next block into save block
+          //     block += num_blocks;
+          //   }
+
+          //   // 2. rotate the saved blocks
+          //   rotate_submatrix(save_block);
+
+          //   temp = x;
+          //   x = num_blocks - y - 1;
+          //   y = temp;
+          // }
+
+          // // 3. reinsert the blocks
+          // for (int quadrant = 0; quadrant < 4; quadrant++) {
+          //   save_block = save_blocks[quadrant];
+
+          //   next_x = num_blocks - y - 1, next_y = x;
+          //   uint64_t *insert_block = img_64 + next_x + (N * next_y);
+
+          //   for (int i = 0; i < 64; i++) {
+          //     uint64_t saved_value = save_block[i];
+          //     *insert_block = saved_value;
+          //     insert_block += num_blocks;
+          //   }
+
+          //   x = next_x;
+          //   y = next_y;
+          // }
