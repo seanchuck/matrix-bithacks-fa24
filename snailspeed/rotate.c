@@ -23,11 +23,10 @@
 #include "../utils/utils.h"
 #include "./my_utils.h"
 
-#define BLOCKS_IN_CHUNK 8   // translate in chunks of 64x64 (8 byte) bit blocks
-
+#define BLOCKS_IN_CHUNK 32   // translate in chunks of 64x64 bit (8x8 byte) blocks
 
 // Rotates a bit array clockwise 90 degrees
-// Runs follow_the_cycles translation algorithm on chunks of 64 bits.
+// Runs follow_the_cycles translation algorithm on chunks of 64x64 bits.
 //
 // The bit array is of `N` by `N` bits where N is a multiple of 64
 void rotate_bit_matrix(uint8_t *img, const bits_t N) {
@@ -37,7 +36,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
    */
 
   const uint32_t num_blocks = N / 64;
-  uint64_t *img_64 = (uint64_t *) img;
+  uint64_t* img_64 = (uint64_t*) img;
 
   // First, rotate each 64x64 bit chunk of the image
   rotate_all_blocks(img_64, N, num_blocks);

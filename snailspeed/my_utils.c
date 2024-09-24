@@ -28,7 +28,6 @@ static const uint64_t masks[] = {0xFFFFFFFF00000000, 0x00000000FFFFFFFF, 0xFFFF0
                                  0xF0F0F0F0F0F0F0F0, 0x0F0F0F0F0F0F0F0F, 0xCCCCCCCCCCCCCCCC,
                                  0x3333333333333333, 0xAAAAAAAAAAAAAAAA, 0x5555555555555555};
 
-
 // Weirdly better without __attribute__((always_inline))
 inline void reverse_endian(uint64_t *A) {
   // 32-bit swap
@@ -47,7 +46,7 @@ inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
-// Rotates each column c of A downwards by c+1 using the row-column-row algorithm
+// Rotates each column c of A downwards by c+1 using divide-and-conquer
 inline void rotate_cols(uint64_t A[64]) {
   uint64_t B[64]; // scratch space
 
@@ -134,17 +133,17 @@ inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blo
   // TODO: alter rotate_submatrix to rotate blocks in place
 
   uint64_t block_to_rotate[64];
-  uint64_t *matrix_block;
+  uint32_t row_increment = 63 * num_blocks;
 
-  // rotate_submatrix(img_64);
-  for (int i = 0; i < N; i += 64) {  // row: incrementing by num_blocks brings to next section vertically
+  for (int i = 0; i < num_blocks; i += 1) {  // row: incrementing by 64*num_blocks brings to next section vertically
     for (int j = 0; j < num_blocks; j++) {  // col: incrementing by 1 brings to next section horizontally
-      matrix_block = img_64 + num_blocks * i + j;
-
-      copy_block(matrix_block, block_to_rotate, num_blocks, 1); 
+      copy_block(img_64, block_to_rotate, num_blocks, 1); 
       rotate_submatrix(block_to_rotate);
-      copy_block(block_to_rotate, matrix_block, 1, num_blocks);
+      copy_block(block_to_rotate, img_64, 1, num_blocks);
+
+      img_64 += 1;
     }
+    img_64 += row_increment;
   }
 }
 
