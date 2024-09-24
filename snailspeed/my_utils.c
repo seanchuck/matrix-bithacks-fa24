@@ -134,16 +134,17 @@ inline void rotate_submatrix(uint64_t matrix[64]) {
 inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
   // TODO: alter rotate_submatrix to rotate blocks in place
 
+  uint64_t block_to_rotate[64];
+  uint64_t *matrix_block;
+
   // rotate_submatrix(img_64);
-  for (int i = 0; i < num_blocks; i++) {  // row: incrementing i brings to next section horizotally
-    for (int j = 0; j < num_blocks; j++) { // col: incrementing by N*j brings next section vertically
-      uint64_t block_to_rotate[64];
-      uint64_t *matrix_block = img_64 + i + (N * j);
+  for (int i = 0; i < N; i += 64) {  // row: incrementing by num_blocks brings to next section vertically
+    for (int j = 0; j < num_blocks; j++) {  // col: incrementing by 1 brings to next section horizontally
+      matrix_block = img_64 + num_blocks * i + j;
 
       copy_block(matrix_block, block_to_rotate, num_blocks, 1); 
       rotate_submatrix(block_to_rotate);
       copy_block(block_to_rotate, matrix_block, 1, num_blocks);
-
     }
   }
 }
