@@ -71,6 +71,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   // max i and j, constrained to the upper left quadrant
   uint32_t max_i = (num_blocks + 1) / 2; 
   uint32_t max_j = num_blocks / 2;
+  uint32_t row_offset = 0;
 
   // TODO: reorder loops??
   // for each block, we have to write row-by row; we might as well write the entire row at once
@@ -99,15 +100,16 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
             uint64_t *save_block_3 = img_64 + y + (N * offset_x);
 
             // perform the swap; shift by row * num_blocks to account for which row we are writing
-            uint64_t temp_block = *(save_block_3 + (row * num_blocks));
-            *(save_block_3 + (row * num_blocks)) = *(save_block_2 + (row * num_blocks));
-            *(save_block_2 + (row * num_blocks)) = *(save_block_1 + (row * num_blocks));
-            *(save_block_1 + (row * num_blocks)) = *(save_block_0 + (row * num_blocks));
-            *(save_block_0 + (row * num_blocks)) = temp_block;
+            uint64_t temp_block = *(save_block_3 + row_offset);
+            *(save_block_3 + row_offset) = *(save_block_2 + row_offset);
+            *(save_block_2 + row_offset) = *(save_block_1 + row_offset);
+            *(save_block_1 + row_offset) = *(save_block_0 + row_offset);
+            *(save_block_0 + row_offset) = temp_block;
         
           }
         }
       }
     }
+    row_offset += num_blocks;
   }
 }

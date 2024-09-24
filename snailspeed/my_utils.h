@@ -40,6 +40,7 @@ void rotate_row(uint64_t *A, const uint32_t shift_amt);
 void rotate_cols(uint64_t A[64]);
 void rotate_submatrix(uint64_t matrix[64]);
 void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks);
+void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_offset, uint32_t end_offset);
 
 
 #endif  // MY_UTILS_H

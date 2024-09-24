@@ -28,7 +28,9 @@ static const uint64_t masks[] = {0xFFFFFFFF00000000, 0x00000000FFFFFFFF, 0xFFFF0
                                  0xF0F0F0F0F0F0F0F0, 0x0F0F0F0F0F0F0F0F, 0xCCCCCCCCCCCCCCCC,
                                  0x3333333333333333, 0xAAAAAAAAAAAAAAAA, 0x5555555555555555};
 
-inline __attribute__((always_inline)) void reverse_endian(uint64_t *A) {
+
+// Weirdly better without __attribute__((always_inline))
+inline void reverse_endian(uint64_t *A) {
   // 32-bit swap
   *A = ((*A & masks[1]) << 32) | ((*A & masks[0]) >> 32);
 
@@ -40,13 +42,13 @@ inline __attribute__((always_inline)) void reverse_endian(uint64_t *A) {
 }
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
-inline __attribute__((always_inline)) void rotate_row(uint64_t *A, const uint32_t shift_amt) {
+inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   assert(0 < shift_amt && shift_amt < 64);
   *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
 // Rotates each column c of A downwards by c+1 using the row-column-row algorithm
-inline __attribute__((always_inline)) void rotate_cols(uint64_t A[64]) {
+inline void rotate_cols(uint64_t A[64]) {
   uint64_t B[64]; // scratch space
 
   // emulate downward rotations by rotating up or down equivalent amount
@@ -129,46 +131,7 @@ inline void rotate_submatrix(uint64_t matrix[64]) {
 }
 
 
-// // Rotates a 64x64 bit submatrix of a matrix with num_blocks 64-bit blocks per row
-// void rotate_submatrix_from_pointer(uint64_t *submatrix, uint32_t num_blocks) {
-//   // reverse bytes in each row
-//   uint64_t* row = submatrix;
-//   for (int i = 0; i < 64; i++) { 
-//     reverse((uint8_t*) row, 8);
-//     row += num_blocks;
-//   }
-
-//   // row-column-row algorithm
-
-//   // rotate row r left by r+1
-//   row = submatrix;
-//   for (int i = 0; i < 63; i++) { // skip last row
-//     rotate_row(row, i+1);
-//     row += num_blocks;
-//   }
-
-//   // rotate col c down by c+1
-//   for (int i = 1; i < 64; i++) { // skip last col
-//     rotate_col(submatrix, i, num_blocks, 64-i);
-//   }
-
-//   // rotate row r left by r
-//   row = submatrix;
-//   for (int i = 0; i < 64; i++) {
-//     rotate_row(row, i);
-//     row += num_blocks;
-//   }
-
-//   // reverse bytes in each row
-//   row = submatrix;
-//   for (int i = 0; i < 64; i++) {
-//     reverse((uint8_t*) row, 8);
-//     row += num_blocks;
-//   }
-// }
-
-
-inline __attribute__((always_inline)) void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
+inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
   // TODO: alter rotate_submatrix to rotate blocks in place
 
   // rotate_submatrix(img_64);
@@ -177,19 +140,26 @@ inline __attribute__((always_inline)) void rotate_all_blocks(uint64_t *img_64, c
       uint64_t block_to_rotate[64];
       uint64_t *matrix_block = img_64 + i + (N * j);
 
-      for (int k = 0; k < 64; k++) {
-        block_to_rotate[k] = *matrix_block;  // store contents of next block into save block
-        matrix_block += num_blocks;
-      }
-
+      copy_block(matrix_block, block_to_rotate, num_blocks, 1); 
       rotate_submatrix(block_to_rotate);
-      matrix_block = img_64 + i + (N * j);
+      copy_block(block_to_rotate, matrix_block, 1, num_blocks);
 
-      for (int k = 0; k < 64; k++) {
-        *matrix_block = block_to_rotate[k];
-        matrix_block += num_blocks;
-
-      }
-  }
+    }
   }
 }
+
+
+inline void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_offset, uint32_t end_offset) {
+  /*
+  Copies from start_loc to end_loc. The offets represent the distance between rows in memory in 64 bit increments.
+  For example, in an array of 64 bits they are only 1 apart, whereas in matrix they are num_blocks apart.
+  */
+  
+  for (int k = 0; k < 64; k++) {
+    *end_loc = *start_loc;
+    start_loc += start_offset;
+    end_loc += end_offset;
+  }
+
+}
+
