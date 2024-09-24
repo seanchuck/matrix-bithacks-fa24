@@ -49,7 +49,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
 
   // TODO: reorder loops??
   // for each block, we have to write row-by row; we might as well write the entire row at once
-  for (uint32_t row = 0; row < 64; row ++) {
+  for (uint32_t row = 0; row < 64; row++) {
 
     for (uint32_t i_0 = 0; i_0 < max_i; i_0 += BLOCKS_IN_CHUNK) { 
       for (uint32_t j_0 = 0; j_0 < max_j; j_0 += BLOCKS_IN_CHUNK) {
@@ -61,7 +61,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
 
         // process each block within the chunk
         for (uint32_t i = i_0; i < i_limit; i++) {
-          #pragma unroll(64)
+          // #pragma unroll(64) - this makes it slower :(
           for (uint32_t j = j_0; j < j_limit; j++) {
             uint32_t x = i, y = j;
             uint32_t offset_x = num_blocks - x - 1, offset_y = num_blocks - y - 1;
@@ -79,7 +79,6 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
             *(save_block_2 + row_offset) = *(save_block_1 + row_offset);
             *(save_block_1 + row_offset) = *(save_block_0 + row_offset);
             *(save_block_0 + row_offset) = temp_block;
-        
           }
         }
       }

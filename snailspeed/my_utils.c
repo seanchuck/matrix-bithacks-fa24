@@ -130,7 +130,6 @@ inline void rotate_submatrix(uint64_t matrix[64]) {
   }
 }
 
-
 inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
   // TODO: alter rotate_submatrix to rotate blocks in place
 
@@ -149,7 +148,6 @@ inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blo
   }
 }
 
-
 inline void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_offset, uint32_t end_offset) {
   /*
   Copies from start_loc to end_loc. The offets represent the distance between rows in memory in 64 bit increments.
@@ -161,6 +159,5 @@ inline void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_of
     start_loc += start_offset;
     end_loc += end_offset;
   }
-
 }
 
