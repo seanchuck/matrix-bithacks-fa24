@@ -28,7 +28,7 @@ static const uint64_t masks[] = {0xFFFFFFFF00000000, 0x00000000FFFFFFFF, 0xFFFF0
                                  0xF0F0F0F0F0F0F0F0, 0x0F0F0F0F0F0F0F0F, 0xCCCCCCCCCCCCCCCC,
                                  0x3333333333333333, 0xAAAAAAAAAAAAAAAA, 0x5555555555555555};
 
-inline void reverse_endian(uint64_t *A) {
+inline __attribute__((always_inline)) void reverse_endian(uint64_t *A) {
   // 32-bit swap
   *A = ((*A & masks[1]) << 32) | ((*A & masks[0]) >> 32);
 
@@ -40,13 +40,13 @@ inline void reverse_endian(uint64_t *A) {
 }
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
-inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
+inline __attribute__((always_inline)) void rotate_row(uint64_t *A, const uint32_t shift_amt) {
   assert(0 < shift_amt && shift_amt < 64);
   *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
 // Rotates each column c of A downwards by c+1 using the row-column-row algorithm
-inline void rotate_cols(uint64_t A[64]) {
+inline __attribute__((always_inline)) void rotate_cols(uint64_t A[64]) {
   uint64_t B[64]; // scratch space
 
   // emulate downward rotations by rotating up or down equivalent amount
@@ -128,7 +128,47 @@ inline void rotate_submatrix(uint64_t matrix[64]) {
   }
 }
 
-void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
+
+// // Rotates a 64x64 bit submatrix of a matrix with num_blocks 64-bit blocks per row
+// void rotate_submatrix_from_pointer(uint64_t *submatrix, uint32_t num_blocks) {
+//   // reverse bytes in each row
+//   uint64_t* row = submatrix;
+//   for (int i = 0; i < 64; i++) { 
+//     reverse((uint8_t*) row, 8);
+//     row += num_blocks;
+//   }
+
+//   // row-column-row algorithm
+
+//   // rotate row r left by r+1
+//   row = submatrix;
+//   for (int i = 0; i < 63; i++) { // skip last row
+//     rotate_row(row, i+1);
+//     row += num_blocks;
+//   }
+
+//   // rotate col c down by c+1
+//   for (int i = 1; i < 64; i++) { // skip last col
+//     rotate_col(submatrix, i, num_blocks, 64-i);
+//   }
+
+//   // rotate row r left by r
+//   row = submatrix;
+//   for (int i = 0; i < 64; i++) {
+//     rotate_row(row, i);
+//     row += num_blocks;
+//   }
+
+//   // reverse bytes in each row
+//   row = submatrix;
+//   for (int i = 0; i < 64; i++) {
+//     reverse((uint8_t*) row, 8);
+//     row += num_blocks;
+//   }
+// }
+
+
+inline __attribute__((always_inline)) void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
   // TODO: alter rotate_submatrix to rotate blocks in place
 
   // rotate_submatrix(img_64);
@@ -153,47 +193,3 @@ void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
   }
   }
 }
-
-
-          // uint32_t next_x = x, next_y = y, temp;
-          // uint64_t *block;  // starting block
-
-          // uint64_t save_block_0[64], save_block_1[64], save_block_2[64], save_block_3[64];
-          // uint64_t *save_blocks[4] = {save_block_0, save_block_1, save_block_2, save_block_3};
-          // uint64_t *save_block;
-          
-          // // extract the blocks
-          // for (int quadrant = 0; quadrant < 4; quadrant++) {
-          //   save_block = save_blocks[quadrant];
-          //   block = img_64 + x + (N * y);
-
-          //   // first iteration: populate save_block
-          //   for (int i = 0; i < 64; i++) {
-          //     save_block[i] = *block;  // store contents of next block into save block
-          //     block += num_blocks;
-          //   }
-
-          //   // 2. rotate the saved blocks
-          //   rotate_submatrix(save_block);
-
-          //   temp = x;
-          //   x = num_blocks - y - 1;
-          //   y = temp;
-          // }
-
-          // // 3. reinsert the blocks
-          // for (int quadrant = 0; quadrant < 4; quadrant++) {
-          //   save_block = save_blocks[quadrant];
-
-          //   next_x = num_blocks - y - 1, next_y = x;
-          //   uint64_t *insert_block = img_64 + next_x + (N * next_y);
-
-          //   for (int i = 0; i < 64; i++) {
-          //     uint64_t saved_value = save_block[i];
-          //     *insert_block = saved_value;
-          //     insert_block += num_blocks;
-          //   }
-
-          //   x = next_x;
-          //   y = next_y;
-          // }
