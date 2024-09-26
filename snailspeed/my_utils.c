@@ -158,26 +158,26 @@ __attribute__((always_inline)) void copy_block(uint64_t* restrict src, uint64_t*
  }
 }
 
-void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32_t start_row, uint32_t start_col, uint32_t row_width, uint32_t col_height) {
+void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32_t start_row, uint32_t start_col, uint32_t row_height_in_blocks, uint32_t col_width_in_blocks) {
   /**
-   * Prefetches the given row for the 4 corresponding blocks.
+   * Prefetches the given row for the given (start row, start_col) and the 3 other corresponding blocks.
    * 
    */
 
   // keep track of top left corner
-  uint32_t end_row = start_row + row_width, end_col = start_col + col_height;
+  uint32_t end_row = start_row + row_height_in_blocks, end_col = start_col + col_width_in_blocks;
   uint32_t next_start_row = start_col;
-  uint32_t next_start_col = N - end_row;
+  uint32_t next_start_col = N/64 - end_row;
   uint32_t next_end_row = end_col;
-  uint32_t next_end_col = N - start_row;
+  uint32_t next_end_col = N/64 - start_row;
 
   // appropriate cache lines from each quadrant
   for (uint32_t quadrant = 0; quadrant < 4; ++quadrant) {
-    uint64_t* fetch_loc = img_64 + (num_blocks * start_row) + start_col / 64;
+    uint64_t* fetch_loc = img_64 + (N * start_row) + start_col;
     
-    for (uint32_t blocks_fetched = 0; blocks_fetched < row_width; ++blocks_fetched) {
+    for (uint32_t lines_fetched = 0; lines_fetched < row_height_in_blocks; ++lines_fetched) {
       __builtin_prefetch(fetch_loc, 0, 3);
-      fetch_loc += 8; // fetch loc is 8 bytes and cache lines hold 64 bytes
+      fetch_loc += N; // fetch loc is 8 bytes and cache lines hold 64 bytes --> fetch 8 blocks at a time
 
     }
 
@@ -188,11 +188,12 @@ void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32
     end_row = next_end_row;
 
     next_start_row = start_col;
-    next_start_col = N - end_row;
+    next_start_col = N/64 - end_row;
     next_end_row = end_col;
-    next_end_col = N - start_row;
+    next_end_col = N/64 - start_row;
 
   }
 
 }
+
 

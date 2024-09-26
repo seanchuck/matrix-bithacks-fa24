@@ -36,11 +36,11 @@ typedef size_t bytes_t;
 // Your utility functions go here
 
 uint64_t reverse_endian(uint64_t A);
-void rotate_row(uint64_t *A, const uint32_t shift_amt);
-void rotate_cols(uint64_t A[64]);
-void rotate_submatrix(uint64_t matrix[64]);
-void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks);
-void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_offset, uint32_t end_offset);
+void rotate_row(uint64_t* restrict A, const uint32_t shift_amt);
+void rotate_cols(uint64_t* restrict A);
+void rotate_submatrix(uint64_t* restrict src);
+void rotate_all_blocks(uint64_t* restrict img_64, const bits_t N, uint32_t num_blocks);
+void copy_block(uint64_t* restrict src, uint64_t* restrict dst, uint32_t src_stride, uint32_t dst_stride);
 void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32_t start_row, uint32_t start_col, uint32_t row_width, uint32_t col_height);
 
 
