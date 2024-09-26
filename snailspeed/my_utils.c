@@ -130,13 +130,11 @@ inline void rotate_submatrix(uint64_t* restrict src) {
 }
 
 inline void rotate_all_blocks(uint64_t* restrict img_64, const bits_t N, uint32_t num_blocks) {
-  // TODO: alter rotate_submatrix to rotate blocks in place
-
   uint64_t block_to_rotate[64];
   uint32_t row_increment = 63 * num_blocks;
 
-  for (int i = 0; i < num_blocks; i += 1) {  // row: incrementing by 64*num_blocks brings to next section vertically
-    for (int j = 0; j < num_blocks; j++) {  // col: incrementing by 1 brings to next section horizontally
+  for (int i = 0; i < num_blocks; ++i) {  // row: incrementing by 64*num_blocks brings to next section vertically
+    for (int j = 0; j < num_blocks; ++j) {  // col: incrementing by 1 brings to next section horizontally
       copy_block(img_64, block_to_rotate, num_blocks, 1); 
       rotate_submatrix(block_to_rotate);
       copy_block(block_to_rotate, img_64, 1, num_blocks);
