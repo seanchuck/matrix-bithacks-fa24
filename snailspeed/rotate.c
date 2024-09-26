@@ -45,6 +45,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   uint32_t max_i = (num_blocks + 1) / 2; 
   uint32_t max_j = num_blocks / 2;
   uint32_t row_offset = 0;
+  uint32_t rows_to_prefetch = 8; // want to prefetch every other 64?
 
   // TODO: reorder loops??
   // for each block, we have to write row-by row; we might as well write the entire row at once
@@ -57,11 +58,17 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
         uint32_t i_limit = i_0 + BLOCKS_IN_CHUNK, j_limit = j_0 + BLOCKS_IN_CHUNK;
         i_limit = (i_limit <= max_i) ? i_limit : max_i;
         j_limit = (j_limit <= max_j) ? j_limit : max_j;
+        
+        uint32_t col_height = j_limit - j_0;
+        uint32_t row_width = i_limit - i_0;
+
+        // prefetch_from_cache(img_64, N, num_blocks, i_0, j_0, row_width, col_height);
 
         // process each block within the chunk
         for (uint32_t i = i_0; i < i_limit; i++) {
           // #pragma unroll(64) - this makes it slower :(
           for (uint32_t j = j_0; j < j_limit; j++) {
+
             uint32_t x = i, y = j;
             uint32_t offset_x = num_blocks - x - 1, offset_y = num_blocks - y - 1;
 
@@ -72,7 +79,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
             uint64_t *save_block_2 = img_64 + offset_x + (N * offset_y);
             uint64_t *save_block_3 = img_64 + y + (N * offset_x);
 
-            // perform the swap; shift by row * num_blocks to account for which row we are writing
+            // perform the single line swap; shift by row * num_blocks to account for which row we are writing
             uint64_t temp_block = *(save_block_3 + row_offset);
             *(save_block_3 + row_offset) = *(save_block_2 + row_offset);
             *(save_block_2 + row_offset) = *(save_block_1 + row_offset);
