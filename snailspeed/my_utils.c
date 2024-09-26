@@ -160,3 +160,41 @@ inline void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_of
   }
 }
 
+void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32_t start_row, uint32_t start_col, uint32_t row_width, uint32_t col_height) {
+  /**
+   * Prefetches the given row for the 4 corresponding blocks.
+   * 
+   */
+
+  // keep track of top left corner
+  uint32_t end_row = start_row + row_width, end_col = start_col + col_height;
+  uint32_t next_start_row = start_col;
+  uint32_t next_start_col = N - end_row;
+  uint32_t next_end_row = end_col;
+  uint32_t next_end_col = N - start_row;
+
+  // appropriate cache lines from each quadrant
+  for (uint32_t quadrant = 0; quadrant < 4; ++quadrant) {
+    uint64_t* fetch_loc = img_64 + (num_blocks * start_row) + start_col / 64;
+    
+    for (uint32_t blocks_fetched = 0; blocks_fetched < row_width; ++blocks_fetched) {
+      __builtin_prefetch(fetch_loc, 0, 3);
+      fetch_loc += 8; // fetch loc is 8 bytes and cache lines hold 64 bytes
+
+    }
+
+    // update to next part of quadrant
+    start_col = next_start_col;
+    start_row = next_start_row;
+    end_col = next_end_col;
+    end_row = next_end_row;
+
+    next_start_row = start_col;
+    next_start_col = N - end_row;
+    next_end_row = end_col;
+    next_end_col = N - start_row;
+
+  }
+
+}
+
