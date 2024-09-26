@@ -45,9 +45,7 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
   uint32_t max_i = (num_blocks + 1) / 2; 
   uint32_t max_j = num_blocks / 2;
   uint32_t row_offset = 0;
-  uint32_t rows_to_prefetch = 8; // want to prefetch every other 64?
 
-  // TODO: reorder loops??
   // for each block, we have to write row-by row; we might as well write the entire row at once
   for (uint32_t row = 0; row < 64; row++) {
 
@@ -60,34 +58,15 @@ void rotate_bit_matrix(uint8_t *img, const bits_t N) {
         i_limit = (i_limit <= max_i) ? i_limit : max_i;
         j_limit = (j_limit <= max_j) ? j_limit : max_j;
         
-        // uint32_t row_height_in_blocks = i_limit - i_0;
-        // uint32_t col_width_in_blocks = j_limit - j_0;
-
         // process each block within the chunk
 
         for (uint32_t j = j_0; j < j_limit; j++) {
           // #pragma unroll(64) - this makes it slower :(
           for (uint32_t i = i_0; i < i_limit; i++) {
           
-
              __builtin_prefetch(img_64 + (i + 1) + (N * j), 0, 2);
-            // if (j + 1 < j_limit) {
-            //   __builtin_prefetch(img_64 + i + (N * (j + 1)), 1, 1);
-            // }
 
-            // uint32_t x = i, y = j;
             uint32_t offset_x = num_blocks - i - 1, offset_y = num_blocks - j - 1;
-
-            // if (offset_y + 1 < num_blocks) {
-            // __builtin_prefetch(img_64 + offset_y + (N * (i + 1)), 0, 2);
-            // }
-            // if (offset_x + 1 < num_blocks) {
-            //   __builtin_prefetch(img_64 + offset_x + (N * (j + 1)), 1, 1);
-            // }
-            
-            // i and j are in blocks
-            // prefetch_from_cache(img_64, N, num_blocks, i, j, row_height_in_blocks, col_width_in_blocks);
-
 
             // collect each of the 4 "corresponding" blocks i, j, with a pointer to the top left corner
             // each of 4 corresponding blocks represented as pointer to top left corner

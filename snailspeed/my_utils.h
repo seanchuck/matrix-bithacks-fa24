@@ -41,7 +41,6 @@ void rotate_cols(uint64_t* restrict A);
 void rotate_submatrix(uint64_t* restrict src);
 void rotate_all_blocks(uint64_t* restrict img_64, const bits_t N, uint32_t num_blocks);
 void copy_block(uint64_t* restrict src, uint64_t* restrict dst, uint32_t src_stride, uint32_t dst_stride);
-void prefetch_from_cache(uint64_t* img_64, bits_t N, uint32_t num_blocks, uint32_t start_row, uint32_t start_col, uint32_t row_width, uint32_t col_height);
 
 
 #endif  // MY_UTILS_H
