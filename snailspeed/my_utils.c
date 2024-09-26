@@ -29,107 +29,105 @@ static const uint64_t masks[] = {0xFFFFFFFF00000000, 0x00000000FFFFFFFF, 0xFFFF0
                                  0x3333333333333333, 0xAAAAAAAAAAAAAAAA, 0x5555555555555555};
 
 // Weirdly better without __attribute__((always_inline))
-inline void reverse_endian(uint64_t *A) {
+inline uint64_t reverse_endian(uint64_t A) {
+  uint64_t output;
+
   // 32-bit swap
-  *A = ((*A & masks[1]) << 32) | ((*A & masks[0]) >> 32);
+  output = ((A & masks[1]) << 32) | ((A & masks[0]) >> 32);
 
   // 16-bit swap
-  *A = ((*A & masks[3]) << 16) | ((*A & masks[2]) >> 16);
+  output = ((output & masks[3]) << 16) | ((output & masks[2]) >> 16);
 
   // 8-bit swap
-  *A = ((*A & masks[5]) << 8) | ((*A & masks[4]) >> 8);
+  output = ((output & masks[5]) << 8) | ((output & masks[4]) >> 8);
+
+  return output;
 }
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
-inline void rotate_row(uint64_t *A, const uint32_t shift_amt) {
-  assert(0 < shift_amt && shift_amt < 64);
+__attribute__((always_inline)) void rotate_row(uint64_t* restrict A, const uint32_t shift_amt) {
+  assert(0 <= shift_amt && shift_amt <= 64);
   *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
 }
 
 // Rotates each column c of A downwards by c+1 using divide-and-conquer
-inline void rotate_cols(uint64_t A[64]) {
+__attribute__((always_inline)) void rotate_cols(uint64_t* restrict A) {
   uint64_t B[64]; // scratch space
 
-  // emulate downward rotations by rotating up or down equivalent amount
+  // rotate upwards instead of downwards to save a rotation
+
+  // emulate upward rotations by rotating up or down equivalent amounts
 
   // rotate the last half of the columns up 32 positions (cyclically)
   for (int j = 0; j < 32; j++) {
-    B[j] = (A[j] & masks[0]) | (A[j+32] & masks[1]);
-    B[j+32] = (A[j+32] & masks[0]) | (A[j] & masks[1]);
+    B[j] = (A[j] & masks[1]) | (A[j+32] & masks[0]);
+    B[j+32] = (A[j+32] & masks[1]) | (A[j] & masks[0]);
   }
 
   // rotate 16 positions (with cyclic swaps)
   for (int j = 0; j < 16; j++) {
-    uint64_t temp = B[j+48];
-    B[j+48] = (B[j+48] & masks[2]) | (B[j+32] & masks[3]);
-    B[j+32] = (B[j+32] & masks[2]) | (B[j+16] & masks[3]);
-    B[j+16] = (B[j+16] & masks[2]) | (B[j] & masks[3]);
-    B[j] = (B[j] & masks[2]) | (temp & masks[3]);
+    uint64_t temp = B[j];
+    B[j] = (B[j] & masks[3]) | (B[j+16] & masks[2]);
+    B[j+16] = (B[j+16] & masks[3]) | (B[j+32] & masks[2]);
+    B[j+32] = (B[j+32] & masks[3]) | (B[j+48] & masks[2]);
+    B[j+48] = (B[j+48] & masks[3]) | (temp & masks[2]);
   }
 
   // rotate 8 positions (with cyclic swaps)
   for (int j = 0; j < 8; j++) {
-    uint64_t temp = B[j+56];
-    B[j+56] = (B[j+56] & masks[4]) | (B[j+48] & masks[5]);
-    B[j+48] = (B[j+48] & masks[4]) | (B[j+40] & masks[5]);
-    B[j+40] = (B[j+40] & masks[4]) | (B[j+32] & masks[5]);
-    B[j+32] = (B[j+32] & masks[4]) | (B[j+24] & masks[5]);
-    B[j+24] = (B[j+24] & masks[4]) | (B[j+16] & masks[5]);
-    B[j+16] = (B[j+16] & masks[4]) | (B[j+8] & masks[5]);
-    B[j+8] = (B[j+8] & masks[4]) | (B[j] & masks[5]);
-    B[j] = (B[j] & masks[4]) | (temp & masks[5]);
+    uint64_t temp = B[j];
+    B[j] = (B[j] & masks[5]) | (B[j+8] & masks[4]);
+    B[j+8] = (B[j+8] & masks[5]) | (B[j+16] & masks[4]);
+    B[j+16] = (B[j+16] & masks[5]) | (B[j+24] & masks[4]);
+    B[j+24] = (B[j+24] & masks[5]) | (B[j+32] & masks[4]);
+    B[j+32] = (B[j+32] & masks[5]) | (B[j+40] & masks[4]);
+    B[j+40] = (B[j+40] & masks[5]) | (B[j+48] & masks[4]);
+    B[j+48] = (B[j+48] & masks[5]) | (B[j+56] & masks[4]);
+    B[j+56] = (B[j+56] & masks[5]) | (temp & masks[4]);
   }
 
   // rotate 4 positions  
-  A[0] = (B[0] & masks[6]) | (B[60] & masks[7]);
-  A[1] = (B[1] & masks[6]) | (B[61] & masks[7]);
-  A[2] = (B[2] & masks[6]) | (B[62] & masks[7]);
-  A[3] = (B[3] & masks[6]) | (B[63] & masks[7]);
-  for (int j = 4; j < 64; j++) {
-    A[j] = (B[j] & masks[6]) | (B[j-4] & masks[7]);
+  for (int j = 0; j < 60; j++) {
+    A[j] = (B[j] & masks[7]) | (B[j+4] & masks[6]);
   }
+  A[60] = (B[60] & masks[7]) | (B[0] & masks[6]);
+  A[61] = (B[61] & masks[7]) | (B[1] & masks[6]);
+  A[62] = (B[62] & masks[7]) | (B[2] & masks[6]);
+  A[63] = (B[63] & masks[7]) | (B[3] & masks[6]);
 
   // rotate 2 positions
-  B[0] = (A[0] & masks[8]) | (A[62] & masks[9]);
-  B[1] = (A[1] & masks[8]) | (A[63] & masks[9]);
-  for (int j = 2; j < 64; j++) {
-    B[j] = (A[j] & masks[8]) | (A[j-2] & masks[9]);
+  for (int j = 0; j < 62; j++) {
+    B[j] = (A[j] & masks[9]) | (A[j+2] & masks[8]);
   }
+  B[62] = (A[62] & masks[9]) | (A[0] & masks[8]);
+  B[63] = (A[63] & masks[9]) | (A[1] & masks[8]);
 
   // rotate 1 position
-  // also rotate every column 1 extra position
-  A[0] = (B[63] & masks[10]) | (B[62] & masks[11]);
-  A[1] = (B[0] & masks[10]) | (B[63] & masks[11]);
-  for (int j = 2; j < 64; j++) {
-    A[j] = (B[j-1] & masks[10]) | (B[j-2] & masks[11]);
+  for (int j = 0; j < 63; j++) {
+    A[j] = (B[j] & masks[11]) | (B[j+1] & masks[10]);
   }
+  A[63] = (B[63] & masks[11]) | (B[0] & masks[10]);
 }
 
 // Rotates a 64x64 bit matrix
-inline void rotate_submatrix(uint64_t matrix[64]) {
+inline void rotate_submatrix(uint64_t* restrict src) {
   // row-column-row algorithm
 
-  // reverse bytes in each row, and rotate row r left by r+1
-  for (uint32_t i = 0; i < 63; i++) {  // skip last row
-    uint64_t* row = &matrix[i];
-    reverse_endian(row);
-    rotate_row(row, i+1);
+  // rotate row r left by r+1
+  for (int i = 0; i < 64; i++) { // skipping the last row makes us lose a whole tier??
+    rotate_row(&src[i], i+1);
   }
-  reverse_endian(&matrix[63]);
 
   // rotate col c down by c+1
-  rotate_cols(matrix);
+  rotate_cols(src);
 
-  // rotate row r left by r, and reverse bytes in each row
-  reverse_endian(&matrix[0]);
-  for (uint32_t i = 1; i < 64; i++) {  // skip first row
-    uint64_t* row = &matrix[i];
-    rotate_row(row, i);
-    reverse_endian(row);
+  // rotate row r left by r
+  for (int i = 0; i < 64; i++) { // skipping the first row makes it slower :(
+    rotate_row(&src[i], i);
   }
 }
 
-inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blocks) {
+inline void rotate_all_blocks(uint64_t* restrict img_64, const bits_t N, uint32_t num_blocks) {
   // TODO: alter rotate_submatrix to rotate blocks in place
 
   uint64_t block_to_rotate[64];
@@ -147,16 +145,16 @@ inline void rotate_all_blocks(uint64_t *img_64, const bits_t N, uint32_t num_blo
   }
 }
 
-inline void copy_block(uint64_t* start_loc, uint64_t* end_loc, uint32_t start_offset, uint32_t end_offset) {
+__attribute__((always_inline)) void copy_block(uint64_t* restrict src, uint64_t* restrict dst, uint32_t src_stride, uint32_t dst_stride) {
   /*
   Copies from start_loc to end_loc. The offets represent the distance between rows in memory in 64 bit increments.
   For example, in an array of 64 bits they are only 1 apart, whereas in matrix they are num_blocks apart.
   */
   
-  for (int k = 0; k < 64; k++) {
-    *end_loc = *start_loc;
-    start_loc += start_offset;
-    end_loc += end_offset;
-  }
+  for (uint32_t i = 0; i < 64; i++) {
+   *dst = reverse_endian(*src); // reverse bytes before and after rotations
+   src += src_stride;
+   dst += dst_stride;
+ }
 }
 
