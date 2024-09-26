@@ -46,8 +46,10 @@ inline uint64_t reverse_endian(uint64_t A) {
 
 // Rotates a 64-bit integer to the left by shift_amt bits; A is a pointer to that integer
 __attribute__((always_inline)) void rotate_row(uint64_t* restrict A, const uint32_t shift_amt) {
-  assert(0 <= shift_amt && shift_amt <= 64);
-  *A = (*A << shift_amt) | (*A >> (64 - shift_amt));
+  // avoid shifting by 64 because it's undefined behavior
+  int left_shift = shift_amt & 63;
+  int right_shift = (64 - shift_amt) & 63;
+  *A = (*A << left_shift) | (*A >> right_shift);
 }
 
 // Rotates each column c of A downwards by c+1 using divide-and-conquer
